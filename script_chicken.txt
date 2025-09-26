@@ -1,0 +1,34 @@
+extends CharacterBody2D
+
+var speed : float = 30.0
+var direction : Vector2 = Vector2(0, 0)
+var change_time : float = 0.0
+
+@onready var anim = $Anim as AnimatedSprite2D
+
+func _process(delta) -> void:
+	change_time -= delta
+	if change_time <= 0:
+		pick_random_direction()
+	
+	var collision = move_and_collide(direction * speed * delta)
+	if collision:
+		pick_random_direction()
+	
+	if direction == Vector2.ZERO:
+		anim.play("Idle")
+	elif direction.x > 0:
+		anim.play("Walk")
+		anim.flip_h = true
+	else:
+		anim.play("Walk")
+		anim.flip_h = false
+	
+func pick_random_direction() -> void:
+	change_time = randf_range(1.0, 3.0)
+	var random_angle = randf_range(0, TAU)
+	direction = Vector2.RIGHT.rotated(random_angle)
+	
+	if randi() % 10 < 7:
+		direction = Vector2.ZERO
+		
